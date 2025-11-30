@@ -43,8 +43,12 @@ public class AuthService {
 
     /**
      * Register a new user in the system
+    import java.security.SecureRandom;
      *
      * @param request Registration data (email, password, name)
+
+        // Use SecureRandom for cryptographically stronger random codes
+        private static final SecureRandom SECURE_RANDOM = new SecureRandom();
      * @return AuthResponse with JWT tokens and user info
      * @throws BusinessException if email already exists
      */
@@ -194,8 +198,8 @@ public class AuthService {
         User user = userRepository.findByEmail(normalizedEmail)
                 .orElseThrow(() -> new BusinessException("No existe una cuenta con este email"));
 
-        // Generate 6-digit random code
-        String resetCode = String.format("%06d", new java.util.Random().nextInt(1000000));
+    // Generate 6-digit random code using SecureRandom
+    String resetCode = String.format("%06d", SECURE_RANDOM.nextInt(1_000_000));
 
         // Set expiry to 15 minutes from now (codes expire faster than tokens)
         LocalDateTime expiry = LocalDateTime.now().plusMinutes(15);
