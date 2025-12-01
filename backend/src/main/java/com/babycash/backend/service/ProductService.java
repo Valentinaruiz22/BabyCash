@@ -62,13 +62,19 @@ public class ProductService {
 
     /**
      * Delete a product (Admin only)
+     * En lugar de eliminar físicamente, deshabilitamos el producto para mantener
+     * la integridad referencial con las órdenes existentes
      */
     @Transactional
     @CacheEvict(value = {"products", "featuredProducts"}, allEntries = true)
     public void deleteProduct(Long id) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
-        productRepository.delete(product);
+        
+        // Soft delete: deshabilitamos el producto en lugar de eliminarlo
+        product.setEnabled(false);
+        product.setFeatured(false); // También removemos de destacados
+        productRepository.save(product);
     }
 
     /**
